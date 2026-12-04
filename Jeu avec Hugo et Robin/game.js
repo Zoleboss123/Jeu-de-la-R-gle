@@ -188,6 +188,7 @@ form.addEventListener("submit", (event) => {
         0,
         (1 - Math.abs(guessInCm - actualSize) / actualSize) * 100
     );
+    const score = percentage / 10;
     totalScore += score;
     currentScore.textContent = `${numberFormat.format(totalScore / (currentRound + 1))} / 10`;
     feedback.textContent = `La taille était ${formatSize(actualSize)}. Précision : ${numberFormat.format(percentage)} % — note : ${numberFormat.format(score)} / 10.`;
