@@ -177,6 +177,17 @@ function showFinalScore() {
     restartButton.hidden = false;
 }
 
+function startGame() {
+    shuffledObjects = shuffle(objects);
+    currentRound = 0;
+    totalScore = 0;
+    objectImage.hidden = false;
+    form.hidden = false;
+    restartButton.hidden = true;
+    currentScore.textContent = "— / 10";
+    showRound();
+}
+
 createConstObjets()
     .then((loadedObjects) => {
         objects.push(...loadedObjects);
@@ -223,4 +234,18 @@ form.addEventListener("submit", (event) => {
 });
 
 restartButton.addEventListener("click", startGame);
-startGame();
+
+createConstObjets()
+    .then((loadedObjects) => {
+        objects.push(...loadedObjects);
+        startGame();
+    })
+    .catch((error) => {
+        console.error("Le chargement des objets a échoué.", error);
+        input.disabled = true;
+        submitButton.disabled = true;
+        feedback.textContent = error instanceof Error
+            ? error.message
+            : "Impossible de charger les objets.";
+        feedback.className = "feedback feedback--error";
+    });
