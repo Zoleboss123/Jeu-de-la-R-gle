@@ -36,12 +36,47 @@ function formatSize(size) {
     return `${numberFormat.format(size)} cm`;
 }
 
+
+
+function redimensionnerImage(img, maxWidth, maxHeight) {
+  const appliquerDimensions = () => {
+    const largeurOrigine = img.naturalWidth;
+    const hauteurOrigine = img.naturalHeight;
+
+    if (!largeurOrigine || !hauteurOrigine) return;
+
+    // Calcul du ratio pour conserver les proportions
+    let ratio = 1;
+    if (maxWidth && maxHeight) {
+      ratio = Math.min(maxWidth / largeurOrigine, maxHeight / hauteurOrigine);
+    } else if (maxWidth) {
+      ratio = maxWidth / largeurOrigine;
+    } else if (maxHeight) {
+      ratio = maxHeight / hauteurOrigine;
+    }
+
+    // Application de la nouvelle taille via le style CSS
+    img.style.width = `${Math.round(largeurOrigine * ratio)}px`;
+    img.style.height = `${Math.round(hauteurOrigine * ratio)}px`;
+  };
+
+  // Exécute immédiatement si déjà chargée, sinon attend le chargement
+  if (img.complete) {
+    appliquerDimensions();
+  } else {
+    img.addEventListener('load', appliquerDimensions, { once: true });
+  }
+}
+
+
+
 function showRound() {
     const object = shuffledObjects[currentRound];
     roundNumber.textContent = `${currentRound + 1} / ${shuffledObjects.length}`;
     objectName.textContent = object.name;
     objectImage.src = object.image;
     objectImage.alt = object.name;
+    redimensionnerImage(objectImage, 200, 200);
     input.value = "";
     input.disabled = false;
     submitButton.disabled = false;
