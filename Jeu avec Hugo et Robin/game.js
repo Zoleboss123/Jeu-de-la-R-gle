@@ -147,18 +147,6 @@ function startGame() {
     showRound();
 }
 
-createConstObjets()
-    .then((loadedObjects) => {
-        objects.push(...loadedObjects);
-        startGame();
-    })
-    .catch((error) => {
-        console.error("Le chargement des objets a échoué.", error);
-        input.disabled = true;
-        submitButton.disabled = true;
-        feedback.textContent = "Impossible de charger les objets. Vérifie les fichiers dans le dossier objet.";
-        feedback.className = "feedback feedback--error";
-    });
 
 form.addEventListener("submit", (event) => {
     event.preventDefault();
