@@ -1,12 +1,4 @@
-const objectFiles = [
-    "ball_de_base",
-    "empire_state_building",
-    "lamborgini",
-    "sapin_de_noel",
-    "tacos",
-    "twin_tower",
-    "vase"
-];
+
 const objects = [];
 
 function loadImage(imagePath) {
@@ -19,18 +11,73 @@ function loadImage(imagePath) {
 }
 
 async function createConstObjets() {
-    return Promise.all(objectFiles.map(async (fileName) => {
-        const jsonPath = `objet/${fileName}.json`;
-        const imagePath = `objet/${fileName}.jpg`;
-        const response = await fetch(jsonPath);
+    const listingResponse = await fetch("objet/");
+    if (!listingResponse.ok) {
+        throw new Error(`Impossible de lire objet/ (${listingResponse.status}).`);
+    }
+
+    const listingUrl = new URL(listingResponse.url);
+    const page = new DOMParser().parseFromString(
+        await listingResponse.text(),
+        "text/html"
+    );
+
+    const files = [...page.querySelectorAll("a[href]")]
+        .map((link) => {
+            const url = new URL(link.getAttribute("href"), listingUrl);
+
+            if (
+                url.origin !== listingUrl.origin ||
+                !url.pathname.startsWith(listingUrl.pathname)
+            ) {
+                return null;
+            }
+
+            const name = url.pathname.slice(listingUrl.pathname.length);
+            return name && !name.includes("/")
+                ? decodeURIComponent(name)
+                : null;
+        })
+        .filter(Boolean);
+
+    const jsonFiles = new Map(
+        files
+            .filter((name) => name.toLowerCase().endsWith(".json"))
+            .map((name) => [name.slice(0, -5).toLowerCase(), name])
+    );
+    const jpgFiles = new Map(
+        files
+            .filter((name) => name.toLowerCase().endsWith(".jpg"))
+            .map((name) => [name.slice(0, -4).toLowerCase(), name])
+    );
+
+    const keys = new Set([...jsonFiles.keys(), ...jpgFiles.keys()]);
+    const unmatched = [...keys].filter(
+        (key) => !jsonFiles.has(key) || !jpgFiles.has(key)
+    );
+
+    if (unmatched.length > 0) {
+        throw new Error(`Fichiers JSON/JPG sans paire : ${unmatched.join(", ")}`);
+    }
+    if (keys.size === 0) {
+        throw new Error("Aucune paire .json/.jpg trouvée dans objet/.");
+    }
+
+    return Promise.all([...jsonFiles].map(async ([key, jsonFile]) => {
+        const imagePath = `objet/${jpgFiles.get(key)}`;
+        const response = await fetch(`objet/${jsonFile}`);
 
         if (!response.ok) {
-            throw new Error(`Impossible de charger ${jsonPath} (${response.status}).`);
+            throw new Error(`Impossible de charger objet/${jsonFile}.`);
         }
 
         const object = await response.json();
-        if (typeof object.name !== "string" || !Number.isFinite(object.size) || object.size <= 0) {
-            throw new Error(`Les données de ${jsonPath} sont invalides.`);
+        if (
+            typeof object.name !== "string" ||
+            !Number.isFinite(object.size) ||
+            object.size <= 0
+        ) {
+            throw new Error(`Données invalides dans objet/${jsonFile}.`);
         }
 
         await loadImage(imagePath);
