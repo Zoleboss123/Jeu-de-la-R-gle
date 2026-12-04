@@ -1,5 +1,6 @@
 
 const objects = [];
+const MAX_OBJECTS_PER_GAME = 10;
 
 function loadImage(imagePath) {
     return new Promise((resolve, reject) => {
@@ -136,7 +137,7 @@ function showFinalScore() {
 }
 
 function startGame() {
-    shuffledObjects = shuffle(objects);
+    shuffledObjects = shuffle(objects).slice(0, MAX_OBJECTS_PER_GAME);
     currentRound = 0;
     totalScore = 0;
     objectImage.hidden = false;
