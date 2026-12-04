@@ -11,64 +11,20 @@ function loadImage(imagePath) {
 }
 
 async function createConstObjets() {
-    const listingResponse = await fetch("objet/");
-    if (!listingResponse.ok) {
-        throw new Error(`Impossible de lire objet/ (${listingResponse.status}).`);
+    const manifestResponse = await fetch("objet/manifest.json");
+    if (!manifestResponse.ok) {
+        throw new Error(`Impossible de charger objet/manifest.json (${manifestResponse.status}).`);
     }
 
-    const listingUrl = new URL(listingResponse.url);
-    const page = new DOMParser().parseFromString(
-        await listingResponse.text(),
-        "text/html"
-    );
-
-    const files = [...page.querySelectorAll("a[href]")]
-        .map((link) => {
-            const url = new URL(link.getAttribute("href"), listingUrl);
-
-            if (
-                url.origin !== listingUrl.origin ||
-                !url.pathname.startsWith(listingUrl.pathname)
-            ) {
-                return null;
-            }
-
-            const name = url.pathname.slice(listingUrl.pathname.length);
-            return name && !name.includes("/")
-                ? decodeURIComponent(name)
-                : null;
-        })
-        .filter(Boolean);
-
-    const jsonFiles = new Map(
-        files
-            .filter((name) => name.toLowerCase().endsWith(".json"))
-            .map((name) => [name.slice(0, -5).toLowerCase(), name])
-    );
-    const jpgFiles = new Map(
-        files
-            .filter((name) => name.toLowerCase().endsWith(".jpg"))
-            .map((name) => [name.slice(0, -4).toLowerCase(), name])
-    );
-
-    const keys = new Set([...jsonFiles.keys(), ...jpgFiles.keys()]);
-    const unmatched = [...keys].filter(
-        (key) => !jsonFiles.has(key) || !jpgFiles.has(key)
-    );
-
-    if (unmatched.length > 0) {
-        throw new Error(`Fichiers JSON/JPG sans paire : ${unmatched.join(", ")}`);
-    }
-    if (keys.size === 0) {
-        throw new Error("Aucune paire .json/.jpg trouvée dans objet/.");
+    const files = await manifestResponse.json();
+    if (!Array.isArray(files) || files.length === 0) {
+        throw new Error("Le manifeste ne contient aucun objet.");
     }
 
-    return Promise.all([...jsonFiles].map(async ([key, jsonFile]) => {
-        const imagePath = `objet/${jpgFiles.get(key)}`;
-        const response = await fetch(`objet/${jsonFile}`);
-
+    return Promise.all(files.map(async ({ json, image }) => {
+        const response = await fetch(`objet/${encodeURIComponent(json)}`);
         if (!response.ok) {
-            throw new Error(`Impossible de charger objet/${jsonFile}.`);
+            throw new Error(`Impossible de charger objet/${json}.`);
         }
 
         const object = await response.json();
@@ -77,13 +33,15 @@ async function createConstObjets() {
             !Number.isFinite(object.size) ||
             object.size <= 0
         ) {
-            throw new Error(`Données invalides dans objet/${jsonFile}.`);
+            throw new Error(`Données invalides dans objet/${json}.`);
         }
 
+        const imagePath = `objet/${encodeURIComponent(image)}`;
         await loadImage(imagePath);
         return { ...object, image: imagePath };
     }));
 }
+
 
 const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const form = document.querySelector("#guess-form");
