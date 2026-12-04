@@ -1,0 +1,194 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px 16px;
+    background: #f2f5f9;
+    color: #172033;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.game {
+    width: min(100%, 760px);
+    margin: 0 auto;
+}
+
+.game__header {
+    text-align: center;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #5368d8;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.game__header > p:last-child {
+    max-width: 560px;
+    margin: 12px auto 24px;
+    color: #596579;
+    line-height: 1.6;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgb(23 32 51 / 6%);
+}
+
+.scoreboard p {
+    margin: 0;
+    color: #596579;
+}
+
+.scoreboard strong {
+    display: block;
+    margin-top: 3px;
+    color: #172033;
+    font-size: 1.1rem;
+}
+
+.card {
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 28px rgb(23 32 51 / 9%);
+}
+
+.object-image {
+    display: block;
+    width: 100%;
+    height: 300px;
+    background: #e8ecf3;
+    object-fit: cover;
+}
+
+.card__content {
+    padding: 24px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.7rem;
+}
+
+.question {
+    margin: 8px 0 20px;
+    color: #596579;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 650;
+}
+
+.answer-row {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    min-width: 0;
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #cbd2df;
+    border-radius: 8px;
+    color: inherit;
+}
+
+input:focus {
+    border-color: #5368d8;
+    outline: 3px solid rgb(83 104 216 / 18%);
+}
+
+button {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #5368d8;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+button:hover {
+    background: #4054c3;
+}
+
+button:focus-visible {
+    outline: 3px solid #aeb8ff;
+    outline-offset: 2px;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.feedback {
+    min-height: 1.5em;
+    margin: 16px 0 0;
+    line-height: 1.5;
+}
+
+.feedback--result {
+    color: #176b43;
+    font-weight: 650;
+}
+
+.feedback--error {
+    color: #b42318;
+}
+
+.restart-button {
+    display: block;
+    margin: 18px auto 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 24px 12px;
+    }
+
+    .scoreboard {
+        padding: 12px 14px;
+    }
+
+    .object-image {
+        height: 220px;
+    }
+
+    .card__content {
+        padding: 20px;
+    }
+
+    .answer-row {
+        flex-direction: column;
+    }
+}
