@@ -1,11 +1,42 @@
-const objects = [
-    { name: "Lamborghini", size: 446.4, image: "objet/lamborgini.jpg" },
-    { name: "Vase", size: 46.2, image: "objet/vase.jpg" },
-    { name: "Twin Towers", size: 41700, image: "objet/twin_tower.jpg" },
-    { name: "Tacos", size: 23.2, image: "objet/tacos.jpg" },
-    { name: "Empire State Building", size: 44320, image: "objet/empire_state_building.jpg" },
-    { name: "Baseball", size: 7.6, image: "objet/ball_de_base.jpg" }
+const objectFiles = [
+    "ball_de_base",
+    "empire_state_building",
+    "lamborgini",
+    "sapin_de_noel",
+    "tacos",
+    "twin_tower",
+    "vase"
 ];
+const objects = [];
+
+function loadImage(imagePath) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = resolve;
+        image.onerror = () => reject(new Error(`Impossible de charger ${imagePath}.`));
+        image.src = imagePath;
+    });
+}
+
+async function createConstObjets() {
+    return Promise.all(objectFiles.map(async (fileName) => {
+        const jsonPath = `objet/${fileName}.json`;
+        const imagePath = `objet/${fileName}.jpg`;
+        const response = await fetch(jsonPath);
+
+        if (!response.ok) {
+            throw new Error(`Impossible de charger ${jsonPath} (${response.status}).`);
+        }
+
+        const object = await response.json();
+        if (typeof object.name !== "string" || !Number.isFinite(object.size) || object.size <= 0) {
+            throw new Error(`Les données de ${jsonPath} sont invalides.`);
+        }
+
+        await loadImage(imagePath);
+        return { ...object, image: imagePath };
+    }));
+}
 
 const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const form = document.querySelector("#guess-form");
@@ -99,16 +130,18 @@ function showFinalScore() {
     restartButton.hidden = false;
 }
 
-function startGame() {
-    shuffledObjects = shuffle(objects);
-    currentRound = 0;
-    totalScore = 0;
-    objectImage.hidden = false;
-    form.hidden = false;
-    restartButton.hidden = true;
-    currentScore.textContent = "— / 10";
-    showRound();
-}
+createConstObjets()
+    .then((loadedObjects) => {
+        objects.push(...loadedObjects);
+        startGame();
+    })
+    .catch((error) => {
+        console.error("Le chargement des objets a échoué.", error);
+        input.disabled = true;
+        submitButton.disabled = true;
+        feedback.textContent = "Impossible de charger les objets. Vérifie les fichiers dans le dossier objet.";
+        feedback.className = "feedback feedback--error";
+    });
 
 form.addEventListener("submit", (event) => {
     event.preventDefault();
