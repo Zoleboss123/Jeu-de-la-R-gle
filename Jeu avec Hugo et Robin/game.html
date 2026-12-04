@@ -2,11 +2,13 @@
 <html lang="fr">
 
     <head>
+
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Le jeu de la règle</title>
         <link rel="stylesheet" href="game.css">
         <script src="game.js" defer></script>
+
     </head>
 
     <body>
@@ -14,20 +16,25 @@
         <main class="game">
 
             <header class="game__header">
+
                 <p class="eyebrow">Le jeu de la règle</p>
                 <h1>À toi d'estimer !</h1>
                 <p>Devine la taille de chaque objet en centimètres. Plus ton estimation est proche, meilleure est ta note.</p>
+            
             </header>
 
             <section class="scoreboard" aria-label="Progression de la partie">
+              
                 <p>Objet <strong id="round-number">1 / 6</strong></p>
                 <p>Ta moyenne <strong id="current-score">— / 10</strong></p>
+           
             </section>
 
             <section class="card" aria-labelledby="object-name">
                 
                 <img id="object-image" class="object-image" src="" alt="">
                 <div class="card__content">
+                    
                     <h2 id="object-name"></h2>
                     <p class="question">Quelle est sa taille en centimètres ?</p>
                     <form id="guess-form" novalidate>
