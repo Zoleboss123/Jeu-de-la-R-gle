@@ -47,6 +47,8 @@ async function createConstObjets() {
 const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const form = document.querySelector("#guess-form");
 const input = document.querySelector("#guess");
+const guessLabel = document.querySelector('label[for="guess"]');
+const question = document.querySelector(".question");
 const submitButton = document.querySelector("#submit-button");
 const roundNumber = document.querySelector("#round-number");
 const currentScore = document.querySelector("#current-score");
@@ -69,8 +71,14 @@ function shuffle(items) {
     return result;
 }
 
-function formatSize(size) {
-    return `${numberFormat.format(size)} cm`;
+function getUnit(sizeInCm) {
+    return sizeInCm >= 100 ? "m" : "cm";
+}
+
+function formatSize(sizeInCm) {
+    const isMeters = sizeInCm >= 100;
+    const value = isMeters ? sizeInCm / 100 : sizeInCm;
+    return `${numberFormat.format(value)} ${isMeters ? "m" : "cm"}`;
 }
 
 
@@ -109,6 +117,9 @@ function redimensionnerImage(img, maxWidth, maxHeight) {
 
 function showRound() {
     const object = shuffledObjects[currentRound];
+    const unit = getUnit(object.size);
+    guessLabel.textContent = `Ton estimation (${unit})`;
+    question.textContent = `Quelle est sa taille en ${unit === "m" ? "mètres" : "centimètres"} ?`;
     roundNumber.textContent = `${currentRound + 1} / ${shuffledObjects.length}`;
     objectName.textContent = object.name;
     objectImage.src = object.image;
@@ -160,17 +171,23 @@ form.addEventListener("submit", (event) => {
         return;
     }
 
+    const object = shuffledObjects[currentRound];
+    const unit = getUnit(object.size);
     const guess = Number(input.value);
+
     if (input.value.trim() === "" || !Number.isFinite(guess) || guess < 0) {
-        feedback.textContent = "Entre une taille valide, supérieure ou égale à 0 cm.";
+        feedback.textContent = `Entre une estimation valide, supérieure ou égale à 0 ${unit}.`;
         feedback.className = "feedback feedback--error";
         input.focus();
         return;
-    }
+    }   
 
-    const actualSize = shuffledObjects[currentRound].size;
-    const percentage = Math.max(0, (1 - Math.abs(guess - actualSize) / actualSize) * 100);
-    const score = percentage / 10;
+    const actualSize = object.size; 
+    const guessInCm = unit === "m" ? guess * 100 : guess;
+    const percentage = Math.max(
+        0,
+        (1 - Math.abs(guessInCm - actualSize) / actualSize) * 100
+    );
     totalScore += score;
     currentScore.textContent = `${numberFormat.format(totalScore / (currentRound + 1))} / 10`;
     feedback.textContent = `La taille était ${formatSize(actualSize)}. Précision : ${numberFormat.format(percentage)} % — note : ${numberFormat.format(score)} / 10.`;
