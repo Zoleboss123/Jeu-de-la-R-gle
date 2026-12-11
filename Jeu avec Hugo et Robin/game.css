@@ -78,10 +78,9 @@ h1 {
 
 .object-image {
     display: block;
-    width: 100%;
-    height: 300px;
-    background: #e8ecf3;
-    object-fit: cover;
+    max-width: 100%;
+    margin: 0 auto;
+    object-fit: contain;
 }
 
 .card__content {

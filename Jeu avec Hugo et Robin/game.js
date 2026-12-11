@@ -128,7 +128,7 @@ function showRound() {
     objectName.textContent = object.name;
     objectImage.src = object.image;
     objectImage.alt = object.name;
-    redimensionnerImage(objectImage, 200, 200);
+    redimensionnerImage(objectImage, 400, 400);
     input.value = "";
     input.disabled = false;
     submitButton.disabled = false;
