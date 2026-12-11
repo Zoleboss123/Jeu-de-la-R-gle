@@ -54,7 +54,7 @@ const roundNumber = document.querySelector("#round-number");
 const currentScore = document.querySelector("#current-score");
 const objectName = document.querySelector("#object-name");
 const objectImage = document.querySelector("#object-image");
-const feedback = document.querySelector("#feedback");
+const feedback = document.querySelector("#feedback"); // Montre les erreurs et les résultats
 const restartButton = document.querySelector("#restart-button");
 
 let shuffledObjects = [];
