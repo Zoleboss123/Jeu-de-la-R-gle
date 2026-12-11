@@ -2,6 +2,8 @@
 const objects = [];
 const MAX_OBJECTS_PER_GAME = 10;
 
+
+// Charge une image et retourne une promesse qui se résout lorsque l'image est chargée
 function loadImage(imagePath) {
     return new Promise((resolve, reject) => {
         const image = new Image();
@@ -11,17 +13,19 @@ function loadImage(imagePath) {
     });
 }
 
+
+// Charge les objets à partir du manifeste et des fichiers JSON et images correspondants
 async function createConstObjets() {
     const manifestResponse = await fetch("objet/manifest.json");
     if (!manifestResponse.ok) {
         throw new Error(`Impossible de charger objet/manifest.json (${manifestResponse.status}).`);
     }
-
+    // Vérifie que le manifeste est un tableau d'objets
     const files = await manifestResponse.json();
     if (!Array.isArray(files) || files.length === 0) {
         throw new Error("Le manifeste ne contient aucun objet.");
     }
-
+    // Vérifie que chaque entrée du manifeste contient les propriétés attendues
     return Promise.all(files.map(async ({ json, image }) => {
         const response = await fetch(`objet/${encodeURIComponent(json)}`);
         if (!response.ok) {
@@ -43,7 +47,7 @@ async function createConstObjets() {
     }));
 }
 
-
+// Formate les nombres avec une seule décimale et en utilisant la notation française
 const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const form = document.querySelector("#guess-form");
 const input = document.querySelector("#guess");
@@ -56,12 +60,12 @@ const objectName = document.querySelector("#object-name");
 const objectImage = document.querySelector("#object-image");
 const feedback = document.querySelector("#feedback"); // Montre les erreurs et les résultats
 const restartButton = document.querySelector("#restart-button");
-
+// Variables pour suivre l'état du jeu
 let shuffledObjects = [];
 let currentRound = 0;
 let totalScore = 0;
 let answered = false;
-
+// Mélange un tableau d'éléments et retourne un nouveau tableau mélangé
 function shuffle(items) {
     const result = [...items];
     for (let index = result.length - 1; index > 0; index -= 1) {
@@ -70,11 +74,11 @@ function shuffle(items) {
     }
     return result;
 }
-
+// Détermine l'unité de mesure en fonction de la taille en centimètres
 function getUnit(sizeInCm) {
     return sizeInCm >= 100 ? "m" : "cm";
 }
-
+// Formate la taille en centimètres ou en mètres avec une seule décimale
 function formatSize(sizeInCm) {
     const isMeters = sizeInCm >= 100;
     const value = isMeters ? sizeInCm / 100 : sizeInCm;
@@ -82,7 +86,7 @@ function formatSize(sizeInCm) {
 }
 
 
-
+// Redimensionne une image pour qu'elle tienne dans les dimensions maximales spécifiées tout en conservant ses proportions
 function redimensionnerImage(img, maxWidth, maxHeight) {
   const appliquerDimensions = () => {
     const largeurOrigine = img.naturalWidth;
@@ -114,7 +118,7 @@ function redimensionnerImage(img, maxWidth, maxHeight) {
 }
 
 
-
+// Affiche les informations pour le tour actuel du jeu
 function showRound() {
     const object = shuffledObjects[currentRound];
     const unit = getUnit(object.size);
@@ -134,7 +138,7 @@ function showRound() {
     answered = false;
     input.focus();
 }
-
+// Affiche le score final après la dernière estimation
 function showFinalScore() {
     const average = totalScore / shuffledObjects.length;
     roundNumber.textContent = `${shuffledObjects.length} / ${shuffledObjects.length}`;
@@ -146,7 +150,7 @@ function showFinalScore() {
     feedback.className = "feedback feedback--result";
     restartButton.hidden = false;
 }
-
+// Démarre une nouvelle partie en mélangeant les objets et en réinitialisant les variables de jeu
 function startGame() {
     shuffledObjects = shuffle(objects).slice(0, MAX_OBJECTS_PER_GAME);
     currentRound = 0;
@@ -158,7 +162,7 @@ function startGame() {
     showRound();
 }
 
-
+// Gère la soumission du formulaire pour valider l'estimation ou passer à l'objet suivant
 form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (answered) {
@@ -174,14 +178,14 @@ form.addEventListener("submit", (event) => {
     const object = shuffledObjects[currentRound];
     const unit = getUnit(object.size);
     const guess = Number(input.value);
-
+    // Vérifie que l'estimation est un nombre valide et supérieur ou égal à 0
     if (input.value.trim() === "" || !Number.isFinite(guess) || guess < 0) {
         feedback.textContent = `Entre une estimation valide, supérieure ou égale à 0 ${unit}.`;
         feedback.className = "feedback feedback--error";
         input.focus();
         return;
     }   
-
+    // Calcule le score basé sur la précision de l'estimation
     const actualSize = object.size; 
     const guessInCm = unit === "m" ? guess * 100 : guess;
     const percentage = Math.max(
@@ -197,9 +201,9 @@ form.addEventListener("submit", (event) => {
     answered = true;
     submitButton.textContent = currentRound === shuffledObjects.length - 1 ? "Voir le résultat final" : "Objet suivant";
 });
-
+// Redémarre le jeu lorsque le bouton de redémarrage est cliqué
 restartButton.addEventListener("click", startGame);
-
+// Charge les objets et démarre le jeu, ou affiche une erreur si le chargement échoue à partir du manifeste.json
 createConstObjets()
     .then((loadedObjects) => {
         objects.push(...loadedObjects);
