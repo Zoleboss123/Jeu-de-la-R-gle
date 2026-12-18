@@ -1,5 +1,3 @@
-Oui, c’est du Markdown. Voici une version mieux structurée et corrigée, prête à intégrer dans votre README :
-
 # 🎯 Jeu de la règle
 
 Un jeu où il faut **deviner la taille d’un objet affiché à l’écran**, en mètres ou en centimètres.
